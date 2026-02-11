@@ -20,7 +20,7 @@ interface SpanBarProps extends React.HTMLAttributes<HTMLDivElement> {
   showLabel?: boolean
 }
 
-const SpanBar = React.forwardRef<HTMLDivElement, SpanBarProps>(
+const SpanBarComponent = React.forwardRef<HTMLDivElement, SpanBarProps>(
   (
     {
       offsetPercent,
@@ -34,8 +34,25 @@ const SpanBar = React.forwardRef<HTMLDivElement, SpanBarProps>(
     },
     ref,
   ) => {
-    const barColor = getStatusColor(status)
-    const displayWidth = Math.max(widthPercent, 0.15) // Minimum visible width
+    const barColor = React.useMemo(() => getStatusColor(status), [status])
+    const displayWidth = React.useMemo(() => Math.max(widthPercent, 0.15), [widthPercent])
+    const formattedDuration = React.useMemo(() => formatDuration(duration), [duration])
+
+    const barStyle = React.useMemo(
+      () => ({
+        left: `${offsetPercent}%`,
+        width: `${displayWidth}%`,
+        minWidth: `${minWidth}px`,
+      }),
+      [offsetPercent, displayWidth, minWidth],
+    )
+
+    const labelStyle = React.useMemo(
+      () => ({
+        left: `${offsetPercent + displayWidth + 0.5}%`,
+      }),
+      [offsetPercent, displayWidth],
+    )
 
     return (
       <div
@@ -48,26 +65,23 @@ const SpanBar = React.forwardRef<HTMLDivElement, SpanBarProps>(
             "absolute top-1 h-4 rounded-sm transition-opacity hover:opacity-80",
             barColor,
           )}
-          style={{
-            left: `${offsetPercent}%`,
-            width: `${displayWidth}%`,
-            minWidth: `${minWidth}px`,
-          }}
+          style={barStyle}
         />
         {showLabel && (
           <span
             className="absolute top-0.5 font-mono text-xs text-foreground"
-            style={{
-              left: `${offsetPercent + displayWidth + 0.5}%`,
-            }}
+            style={labelStyle}
           >
-            {formatDuration(duration)}
+            {formattedDuration}
           </span>
         )}
       </div>
     )
   },
 )
-SpanBar.displayName = "SpanBar"
+SpanBarComponent.displayName = "SpanBar"
+
+// Memoize to prevent unnecessary re-renders
+const SpanBar = React.memo(SpanBarComponent)
 
 export { SpanBar }

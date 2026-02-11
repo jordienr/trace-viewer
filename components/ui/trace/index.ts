@@ -39,9 +39,11 @@ export {
 } from "./span-detail"
 export { TraceTimeline } from "./trace-timeline"
 export { TraceHeader } from "./trace-header"
+export { SpanTooltip } from "./span-tooltip"
 
 // Composed
 export { TraceViewer } from "./trace-viewer"
+export { VirtualizedTraceViewer } from "./trace-viewer-virtualized"
 
 // Error handling
 export { TraceErrorBoundary, EmptyState, LoadingState } from "./error-boundary"

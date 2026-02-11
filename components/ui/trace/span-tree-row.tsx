@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { motion } from "framer-motion"
 import { ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { SpanNode, SpanStatus } from "./types"
@@ -16,10 +17,40 @@ interface SpanTreeRowProps
   onSelect?: (spanId: string) => void
 }
 
-const SpanTreeRow = React.forwardRef<HTMLDivElement, SpanTreeRowProps>(
+const SpanTreeRowComponent = React.forwardRef<HTMLDivElement, SpanTreeRowProps>(
   ({ node, onToggle, onSelect, className, ...props }, ref) => {
     const { span, depth, isExpanded, isSelected, children } = node
     const hasChildren = children.length > 0
+
+    const handleClick = React.useCallback(() => {
+      onSelect?.(span.spanId)
+    }, [onSelect, span.spanId])
+
+    const handleToggle = React.useCallback(
+      (e: React.MouseEvent) => {
+        e.stopPropagation()
+        onToggle?.(span.spanId)
+      },
+      [onToggle, span.spanId],
+    )
+
+    const handleKeyDown = React.useCallback(
+      (e: React.KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onSelect?.(span.spanId)
+        }
+        if (e.key === "ArrowRight" && hasChildren && !isExpanded) {
+          e.preventDefault()
+          onToggle?.(span.spanId)
+        }
+        if (e.key === "ArrowLeft" && hasChildren && isExpanded) {
+          e.preventDefault()
+          onToggle?.(span.spanId)
+        }
+      },
+      [hasChildren, isExpanded, onSelect, onToggle, span.spanId],
+    )
 
     return (
       <div
@@ -34,21 +65,8 @@ const SpanTreeRow = React.forwardRef<HTMLDivElement, SpanTreeRowProps>(
           className,
         )}
         style={{ paddingLeft: `${depth * 20 + 8}px` }}
-        onClick={() => onSelect?.(span.spanId)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            onSelect?.(span.spanId)
-          }
-          if (e.key === "ArrowRight" && hasChildren && !isExpanded) {
-            e.preventDefault()
-            onToggle?.(span.spanId)
-          }
-          if (e.key === "ArrowLeft" && hasChildren && isExpanded) {
-            e.preventDefault()
-            onToggle?.(span.spanId)
-          }
-        }}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
         {...props}
       >
         {/* Toggle button */}
@@ -57,18 +75,15 @@ const SpanTreeRow = React.forwardRef<HTMLDivElement, SpanTreeRowProps>(
             <button
               type="button"
               className="flex h-5 w-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              onClick={(e) => {
-                e.stopPropagation()
-                onToggle?.(span.spanId)
-              }}
+              onClick={handleToggle}
               aria-label={isExpanded ? "Collapse" : "Expand"}
             >
-              <ChevronRight
-                className={cn(
-                  "h-3.5 w-3.5 transition-transform duration-150",
-                  isExpanded && "rotate-90",
-                )}
-              />
+              <motion.div
+                animate={{ rotate: isExpanded ? 90 : 0 }}
+                transition={{ duration: 0.2, ease: "easeInOut" }}
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </motion.div>
             </button>
           ) : null}
         </span>
@@ -95,7 +110,10 @@ const SpanTreeRow = React.forwardRef<HTMLDivElement, SpanTreeRowProps>(
     )
   },
 )
-SpanTreeRow.displayName = "SpanTreeRow"
+SpanTreeRowComponent.displayName = "SpanTreeRow"
+
+// Memoize to prevent unnecessary re-renders
+const SpanTreeRow = React.memo(SpanTreeRowComponent)
 
 /** Standalone status dot primitive */
 interface SpanStatusDotProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -103,7 +121,7 @@ interface SpanStatusDotProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: "sm" | "md"
 }
 
-const SpanStatusDot = React.forwardRef<HTMLSpanElement, SpanStatusDotProps>(
+const SpanStatusDotComponent = React.forwardRef<HTMLSpanElement, SpanStatusDotProps>(
   ({ status, size = "sm", className, ...props }, ref) => {
     return (
       <span
@@ -120,6 +138,9 @@ const SpanStatusDot = React.forwardRef<HTMLSpanElement, SpanStatusDotProps>(
     )
   },
 )
-SpanStatusDot.displayName = "SpanStatusDot"
+SpanStatusDotComponent.displayName = "SpanStatusDot"
+
+// Memoize status dot
+const SpanStatusDot = React.memo(SpanStatusDotComponent)
 
 export { SpanTreeRow, SpanStatusDot }
