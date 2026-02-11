@@ -1,17 +1,35 @@
 # Trace Viewer Component
 
-A production-ready, world-class trace visualization component for React applications. Built with shadcn/ui patterns, offering both composed components for quick setup and primitives for advanced customization.
+A production-ready React component for visualizing distributed traces. Built with shadcn/ui patterns for composability and customization.
+
+## Overview
+
+### What is this component?
+
+A React component for visualizing distributed traces in a hierarchical, interactive waterfall view. It helps developers understand the flow of requests across microservices, identify performance bottlenecks, and debug distributed systems.
+
+### What are traces and spans?
+
+**Trace:** A trace represents a single request as it flows through a distributed system. It contains a collection of spans that together tell the complete story of that request.
+
+**Span:** A span represents a single unit of work within a trace. It has a start time, duration, and can have parent-child relationships with other spans. For example, an API request might have child spans for database queries, external API calls, and cache lookups.
+
+### How is it designed?
+
+Built with shadcn/ui patterns for maximum flexibility. You can use the fully composed `<TraceViewer />` component for quick integration, or build custom UIs with individual primitives like `SpanTreeRow`, `SpanBar`, and `SpanDetail`. All primitives are exported individually for full customization.
 
 ## Features
 
-- **Hierarchical Trace Visualization**: Visualize distributed traces with nested span relationships
-- **Performance Optimized**: Virtualization support for 1000+ spans, memoization, and efficient re-rendering
-- **Interactive**: Expand/collapse spans, select spans, search, filter, and export data
-- **Fully Typed**: Complete TypeScript support with comprehensive type definitions
-- **Accessible**: Built with Radix UI primitives for WCAG compliance
-- **Customizable**: Theming support via CSS variables, composable primitives for custom layouts
-- **Error Handling**: Built-in validation, error boundaries, loading/empty states
-- **Tested**: 94+ comprehensive tests with Vitest and React Testing Library
+- ✓ **Hierarchical Visualization** - Tree view with nested span relationships
+- ✓ **Waterfall Timeline** - Visual timeline showing span durations
+- ✓ **Interactive Controls** - Expand/collapse, select, hover tooltips
+- ✓ **Performance Optimized** - Virtualization for 1000+ spans
+- ✓ **Fully Typed** - Complete TypeScript support
+- ✓ **Accessible** - Keyboard navigation, ARIA labels
+- ✓ **Customizable** - CSS variables, composable primitives
+- ✓ **Error Handling** - Validation, error boundaries, empty states
+- ✓ **Controlled Components** - Full control over state and callbacks
+- ✓ **Tested** - Comprehensive test coverage
 
 ## Installation
 
@@ -21,7 +39,7 @@ npm install lucide-react framer-motion @radix-ui/react-tooltip @tanstack/react-v
 
 ## Quick Start
 
-### Basic Usage (Composed)
+### Basic Usage
 
 ```tsx
 import { TraceViewer } from "@/components/ui/trace"
@@ -32,7 +50,7 @@ const trace: Trace = {
   spans: [
     {
       spanId: "span-1",
-      parentSpanId: null,
+      parentSpanId: undefined,
       operationName: "GET /api/users",
       serviceName: "api-gateway",
       startTime: 1000,
@@ -43,7 +61,15 @@ const trace: Trace = {
         "http.status_code": 200
       }
     },
-    // ... more spans
+    {
+      spanId: "span-2",
+      parentSpanId: "span-1",
+      operationName: "Query users table",
+      serviceName: "database",
+      startTime: 1100,
+      duration: 300,
+      status: "ok"
+    }
   ]
 }
 
@@ -52,35 +78,9 @@ export default function App() {
 }
 ```
 
-### With Filtering and Export
-
-```tsx
-import { TraceViewer, TraceToolbar } from "@/components/ui/trace"
-import { filterSpans } from "@/components/ui/trace"
-import { useState } from "react"
-
-export default function App() {
-  const [filters, setFilters] = useState({})
-  const filteredTrace = {
-    ...trace,
-    spans: filterSpans(trace.spans, filters)
-  }
-
-  return (
-    <div>
-      <TraceToolbar
-        trace={trace}
-        filters={filters}
-        onFiltersChange={setFilters}
-        resultCount={filteredTrace.spans.length}
-      />
-      <TraceViewer trace={filteredTrace} />
-    </div>
-  )
-}
-```
-
 ### Virtualized (for large traces)
+
+For traces with 1000+ spans, use the virtualized version for better performance:
 
 ```tsx
 import { VirtualizedTraceViewer } from "@/components/ui/trace"
@@ -100,23 +100,23 @@ export default function App() {
 
 ### Controlled Component
 
+Control the selected span state externally:
+
 ```tsx
 import { TraceViewer } from "@/components/ui/trace"
 import { useState } from "react"
 
 export default function App() {
   const [selectedSpanId, setSelectedSpanId] = useState<string | null>(null)
-  const [expandedSpanIds, setExpandedSpanIds] = useState<string[]>([])
 
   return (
     <TraceViewer
       trace={trace}
       selectedSpanId={selectedSpanId}
-      onSpanSelect={setSelectedSpanId}
-      expandedSpanIds={expandedSpanIds}
-      onExpandedSpansChange={setExpandedSpanIds}
-      onSpanExpand={(spanId) => console.log("Expanded:", spanId)}
-      onSpanCollapse={(spanId) => console.log("Collapsed:", spanId)}
+      onSelectSpan={setSelectedSpanId}
+      onToggleSpan={(spanId, expanded) => {
+        console.log(`Span ${spanId} ${expanded ? 'expanded' : 'collapsed'}`)
+      }}
     />
   )
 }
@@ -124,21 +124,23 @@ export default function App() {
 
 ### With Callbacks
 
+Listen to user interactions:
+
 ```tsx
 <TraceViewer
   trace={trace}
-  onSpanSelect={(spanId) => console.log("Selected:", spanId)}
-  onSpanExpand={(spanId) => console.log("Expanded:", spanId)}
-  onSpanCollapse={(spanId) => console.log("Collapsed:", spanId)}
+  onSelectSpan={(spanId) => console.log("Selected:", spanId)}
+  onToggleSpan={(spanId, expanded) => console.log("Toggled:", spanId)}
   onExpandAll={() => console.log("Expanded all")}
   onCollapseAll={() => console.log("Collapsed all")}
   onCopyTraceId={(traceId) => console.log("Copied trace ID:", traceId)}
   onCopySpanId={(spanId) => console.log("Copied span ID:", spanId)}
-  onAttributeSearch={(key, value) => console.log("Search:", key, value)}
 />
 ```
 
 ### Custom Layout with Primitives
+
+Build your own custom UI using the primitives:
 
 ```tsx
 import {
@@ -182,11 +184,12 @@ export default function App() {
 
 ### Error Handling and Validation
 
+Validate trace data before rendering:
+
 ```tsx
 import { TraceViewer, validateTraceData, TraceErrorBoundary } from "@/components/ui/trace"
 
 export default function App() {
-  // Validate trace data before rendering
   const validation = validateTraceData(trace)
 
   if (!validation.valid) {
@@ -210,51 +213,6 @@ export default function App() {
 }
 ```
 
-### Export Functionality
-
-```tsx
-import { exportTrace, exportFilteredSpans } from "@/components/ui/trace"
-
-function ExportButtons() {
-  return (
-    <div>
-      <button onClick={() => exportTrace(trace, "json")}>
-        Export JSON
-      </button>
-      <button onClick={() => exportTrace(trace, "csv")}>
-        Export CSV
-      </button>
-      <button onClick={() => exportFilteredSpans(filteredSpans, "json")}>
-        Export Filtered Spans
-      </button>
-    </div>
-  )
-}
-```
-
-### Filtering
-
-```tsx
-import { filterSpans, getUniqueServices, getDurationStats } from "@/components/ui/trace"
-
-// Filter spans
-const filters = {
-  services: ["api-gateway", "auth-service"],
-  statuses: ["error"],
-  minDuration: 100,
-  maxDuration: 5000,
-  searchQuery: "database"
-}
-const filtered = filterSpans(trace.spans, filters)
-
-// Get unique services
-const services = getUniqueServices(trace.spans)
-
-// Get duration statistics
-const stats = getDurationStats(trace.spans)
-console.log(stats) // { min, max, avg, median }
-```
-
 ## API Reference
 
 ### TraceViewer Props
@@ -270,9 +228,8 @@ interface TraceViewerProps {
   defaultExpandedSpanIds?: string[]
 
   // Optional - Callbacks
-  onSpanSelect?: (spanId: string | null) => void
-  onSpanExpand?: (spanId: string) => void
-  onSpanCollapse?: (spanId: string) => void
+  onSelectSpan?: (spanId: string | null) => void
+  onToggleSpan?: (spanId: string, expanded: boolean) => void
   onExpandedSpansChange?: (spanIds: string[]) => void
   onExpandAll?: () => void
   onCollapseAll?: () => void
@@ -301,18 +258,6 @@ interface VirtualizedTraceViewerProps extends TraceViewerProps {
 }
 ```
 
-### TraceToolbar Props
-
-```typescript
-interface TraceToolbarProps {
-  trace: Trace
-  filters: SpanFilters
-  onFiltersChange: (filters: SpanFilters) => void
-  resultCount?: number
-  className?: string
-}
-```
-
 ### Trace Type
 
 ```typescript
@@ -323,28 +268,16 @@ interface Trace {
 
 interface Span {
   spanId: string
-  parentSpanId: string | null
+  parentSpanId?: string
   operationName: string
   serviceName: string
   startTime: number      // Unix timestamp in ms
   duration: number       // Duration in ms
-  status: SpanStatus     // "ok" | "error" | "unset"
+  status: SpanStatus     // "ok" | "error" | "unset" | "deadlined"
   attributes?: SpanAttributes
 }
 
 type SpanAttributes = Record<string, string | number | boolean>
-```
-
-### SpanFilters Type
-
-```typescript
-interface SpanFilters {
-  services?: string[]
-  statuses?: SpanStatus[]
-  minDuration?: number
-  maxDuration?: number
-  searchQuery?: string
-}
 ```
 
 ## Primitives
@@ -382,15 +315,14 @@ const {
 - `<SpanStatusDot />` - Colored status indicator dot
 - `<SpanDetail />` - Detailed span information panel
 - `<SpanTooltip />` - Rich hover tooltip for spans
-- `<TraceToolbar />` - Search, filter, and export controls
 
 ### Utilities
 
-- `buildSpanTree(spans)` - Build hierarchical tree structure
-- `flattenVisibleSpans(tree, expandedIds)` - Flatten tree for rendering
+- `buildSpanTree(spans, expandedIds, selectedId)` - Build hierarchical tree structure
+- `flattenVisibleSpans(tree)` - Flatten tree for rendering
 - `formatDuration(ms)` - Format duration (e.g., "1.23s", "456ms")
 - `getStatusColor(status)` - Get color for status
-- `generateTimelineTicks(start, end)` - Generate timeline tick marks
+- `generateTimelineTicks(duration, count)` - Generate timeline tick marks
 - `validateTrace(trace)` - Validate trace structure
 - `detectCircularReferences(spans)` - Detect circular parent-child relationships
 - `detectOrphanedSpans(spans)` - Detect spans with missing parents
@@ -401,47 +333,21 @@ The component uses CSS variables for theming. Customize colors in your CSS:
 
 ```css
 :root {
-  --trace-bg: white;
-  --trace-border: #e5e7eb;
-  --trace-text: #111827;
-  --trace-muted: #6b7280;
-  --trace-accent: #3b82f6;
-
-  /* Status colors */
-  --trace-status-ok: #10b981;
-  --trace-status-error: #ef4444;
-  --trace-status-unset: #6b7280;
+  --trace-ok: #10b981;
+  --trace-error: #ef4444;
+  --trace-warning: #f59e0b;
+  --trace-neutral: #6b7280;
 }
 
 .dark {
-  --trace-bg: #1f2937;
-  --trace-border: #374151;
-  --trace-text: #f9fafb;
-  /* ... */
+  --trace-ok: #10b981;
+  --trace-error: #ef4444;
+  --trace-warning: #f59e0b;
+  --trace-neutral: #6b7280;
 }
 ```
 
 Or use shadcn's built-in theming via Tailwind classes.
-
-## Testing
-
-The component is thoroughly tested:
-
-```bash
-npm test
-```
-
-Example tests:
-
-```typescript
-import { render, screen } from "@testing-library/react"
-import { TraceViewer } from "@/components/ui/trace"
-
-test("renders trace with spans", () => {
-  render(<TraceViewer trace={mockTrace} />)
-  expect(screen.getByText("GET /api/users")).toBeInTheDocument()
-})
-```
 
 ## Performance
 
@@ -484,16 +390,6 @@ For traces with 1000+ spans, use `VirtualizedTraceViewer`:
 - Screen reader support
 - High contrast mode support
 
-## Examples
-
-See the demo app at `/app/page.tsx` for:
-- Basic usage
-- Filtering and search
-- Export functionality
-- Controlled components
-- Custom layouts
-- Error handling
-
 ## OpenTelemetry Integration
 
 This component works seamlessly with OpenTelemetry trace data:
@@ -508,7 +404,7 @@ function convertOTelTrace(otelTrace: OTelTrace): Trace {
     traceId: otelTrace.traceId,
     spans: otelTrace.spans.map(span => ({
       spanId: span.spanContext().spanId,
-      parentSpanId: span.parentSpanId || null,
+      parentSpanId: span.parentSpanId || undefined,
       operationName: span.name,
       serviceName: span.resource.attributes["service.name"],
       startTime: span.startTime[0] * 1000,
@@ -520,16 +416,9 @@ function convertOTelTrace(otelTrace: OTelTrace): Trace {
 }
 ```
 
-## Contributing
-
-This component follows shadcn/ui patterns:
-1. Copy the component files to your project
-2. Customize as needed
-3. The component is yours to maintain and modify
-
 ## License
 
-MIT - Use freely in your projects
+MIT
 
 ## Credits
 
@@ -542,12 +431,4 @@ Built with:
 - @tanstack/react-virtual
 - Lucide Icons
 
-Inspired by:
-- Jaeger UI
-- Zipkin
-- Grafana Tempo
-- Datadog APM
-
----
-
-For issues, feature requests, or questions, please open an issue in the repository.
+Inspired by Jaeger UI, Zipkin, and Grafana Tempo.
