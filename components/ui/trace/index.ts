@@ -67,3 +67,26 @@ export {
   getStatusDotColor,
   getTraceTimeRange,
 } from "./utils"
+
+// Filtering
+export {
+  filterSpans,
+  getUniqueServices,
+  getUniqueStatuses,
+  getDurationStats,
+} from "./filter-utils"
+export type { SpanFilters } from "./filter-utils"
+
+// Export
+export {
+  exportTraceAsJSON,
+  exportTraceAsCSV,
+  exportSpansAsJSON,
+  exportSpansAsCSV,
+  exportTrace,
+  exportFilteredSpans,
+  downloadFile,
+} from "./export-utils"
+
+// Toolbar
+export { TraceToolbar } from "./trace-toolbar"

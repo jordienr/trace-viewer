@@ -11,7 +11,22 @@ export interface ValidationResult {
 }
 
 /**
- * Validate a trace object
+ * Validates a trace object structure and required fields.
+ *
+ * Performs basic validation including type checking for the trace object,
+ * traceId field, spans array, and all individual span fields. Returns
+ * detailed error information for any validation failures.
+ *
+ * @param trace - Trace object to validate (accepts unknown type for runtime checking)
+ * @returns ValidationResult with valid flag and array of errors
+ *
+ * @example
+ * ```typescript
+ * const result = validateTrace(trace)
+ * if (!result.valid) {
+ *   console.error("Validation errors:", result.errors)
+ * }
+ * ```
  */
 export function validateTrace(trace: unknown): ValidationResult {
   const errors: ValidationError[] = []
@@ -138,7 +153,22 @@ function validateSpan(span: unknown, index: number): ValidationError[] {
 }
 
 /**
- * Check for circular references in span parent-child relationships
+ * Detects circular references in span parent-child relationships.
+ *
+ * Walks the parent chain of each span to detect cycles where a span
+ * is its own ancestor. Circular references would cause infinite loops
+ * when building the span tree and should be avoided.
+ *
+ * @param spans - Array of spans to check
+ * @returns Array of span IDs that are part of circular references
+ *
+ * @example
+ * ```typescript
+ * const circular = detectCircularReferences(trace.spans)
+ * if (circular.length > 0) {
+ *   console.warn("Circular references found:", circular)
+ * }
+ * ```
  */
 export function detectCircularReferences(spans: Span[]): string[] {
   const circularSpans: string[] = []
@@ -165,7 +195,22 @@ export function detectCircularReferences(spans: Span[]): string[] {
 }
 
 /**
- * Check for orphaned spans (spans with parentSpanId that doesn't exist)
+ * Detects orphaned spans that reference non-existent parent spans.
+ *
+ * Finds spans whose parentSpanId doesn't match any span ID in the trace.
+ * Orphaned spans can still be displayed as root nodes, but may indicate
+ * incomplete trace data.
+ *
+ * @param spans - Array of spans to check
+ * @returns Array of span IDs that are orphaned (have non-existent parents)
+ *
+ * @example
+ * ```typescript
+ * const orphans = detectOrphanedSpans(trace.spans)
+ * if (orphans.length > 0) {
+ *   console.warn("Orphaned spans:", orphans)
+ * }
+ * ```
  */
 export function detectOrphanedSpans(spans: Span[]): string[] {
   const spanIds = new Set(spans.map((s) => s.spanId))
@@ -181,7 +226,26 @@ export function detectOrphanedSpans(spans: Span[]): string[] {
 }
 
 /**
- * Comprehensive trace validation with detailed checks
+ * Performs comprehensive validation of trace data with additional checks.
+ *
+ * Extends basic validation with checks for circular references, orphaned
+ * spans, duplicate span IDs, and empty traces. Returns both errors (which
+ * invalidate the trace) and warnings (which indicate potential issues but
+ * don't prevent rendering).
+ *
+ * @param trace - Trace object to validate
+ * @returns Object with valid flag, errors array, and warnings array
+ *
+ * @example
+ * ```typescript
+ * const { valid, errors, warnings } = validateTraceData(trace)
+ * if (!valid) {
+ *   console.error("Validation errors:", errors)
+ * }
+ * if (warnings.length > 0) {
+ *   console.warn("Validation warnings:", warnings)
+ * }
+ * ```
  */
 export function validateTraceData(trace: Trace): {
   valid: boolean
