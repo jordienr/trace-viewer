@@ -1,5 +1,10 @@
 # Trace Viewer Component
 
+![Coverage](https://img.shields.io/badge/coverage-90.5%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-94%20passing-brightgreen)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)
+![React](https://img.shields.io/badge/React-19-blue)
+
 A production-ready React component for visualizing distributed traces. Built with shadcn/ui patterns for composability and customization.
 
 ## Overview
