@@ -1,0 +1,67 @@
+/* ─────────────────────────────────────────────
+ * @/components/ui/trace
+ * 
+ * shadcn-style trace visualization components.
+ * 
+ * Quick start (composed):
+ *   import { TraceViewer } from "@/components/ui/trace"
+ *   <TraceViewer trace={traceData} />
+ * 
+ * Primitives (build your own):
+ *   import { 
+ *     TraceProvider, useTrace,
+ *     SpanTreeRow, SpanBar, SpanStatusDot,
+ *     SpanDetail, SpanDetailHeader, SpanDetailSummary, SpanDetailAttributes,
+ *     TraceTimeline, TraceHeader
+ *   } from "@/components/ui/trace"
+ * ───────────────────────────────────────────── */
+
+// Types
+export type {
+  Span,
+  SpanAttributes,
+  SpanNode,
+  SpanStatus,
+  Trace,
+} from "./types"
+
+// Context & Provider
+export { TraceProvider, useTrace, useTraceOptional } from "./trace-context"
+
+// Primitives
+export { SpanBar } from "./span-bar"
+export { SpanTreeRow, SpanStatusDot } from "./span-tree-row"
+export {
+  SpanDetail,
+  SpanDetailHeader,
+  SpanDetailSummary,
+  SpanDetailAttributes,
+} from "./span-detail"
+export { TraceTimeline } from "./trace-timeline"
+export { TraceHeader } from "./trace-header"
+
+// Composed
+export { TraceViewer } from "./trace-viewer"
+
+// Error handling
+export { TraceErrorBoundary, EmptyState, LoadingState } from "./error-boundary"
+
+// Validation
+export {
+  validateTrace,
+  validateTraceData,
+  detectCircularReferences,
+  detectOrphanedSpans,
+} from "./validation"
+export type { ValidationError, ValidationResult } from "./validation"
+
+// Utilities
+export {
+  buildSpanTree,
+  flattenVisibleSpans,
+  formatDuration,
+  generateTimelineTicks,
+  getStatusColor,
+  getStatusDotColor,
+  getTraceTimeRange,
+} from "./utils"
