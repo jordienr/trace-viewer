@@ -110,6 +110,13 @@ export default function Page() {
               <div className="flex items-start gap-2">
                 <span className="mt-0.5 text-primary">✓</span>
                 <div>
+                  <p className="text-sm font-medium text-foreground">Resizable Panels</p>
+                  <p className="text-xs text-muted-foreground">Adjust tree/waterfall and detail panel widths</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="mt-0.5 text-primary">✓</span>
+                <div>
                   <p className="text-sm font-medium text-foreground">Performance Optimized</p>
                   <p className="text-xs text-muted-foreground">Virtualization for 1000+ spans</p>
                 </div>

@@ -11,6 +11,11 @@ import { SpanBar } from "./span-bar"
 import { SpanDetail } from "./span-detail"
 import { TraceErrorBoundary, EmptyState, LoadingState } from "./error-boundary"
 import { validateTraceData } from "./validation"
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable"
 
 /* ─────────────────────────────────────────────
  * TraceViewer - the fully composed component
@@ -194,108 +199,118 @@ function TraceViewerInner({
   const showDetailPanel = showDetail && selectedSpan
 
   return (
-    <>
+    <ResizablePanelGroup direction="horizontal" className="h-full w-full">
       {/* Main trace panel */}
-      <div
-        className={cn(
-          "flex flex-col overflow-hidden transition-all duration-200",
-          showDetailPanel ? "w-[60%]" : "w-full",
-        )}
-      >
-        {/* Trace header */}
-        <TraceHeader
-          trace={trace}
-          onExpandAll={expandAll}
-          onCollapseAll={collapseAll}
-          onCopyTraceId={onCopyTraceId}
-        />
+      <ResizablePanel defaultSize={showDetailPanel ? 60 : 100} minSize={30}>
+        <div className="flex h-full flex-col overflow-hidden">
+          {/* Trace header */}
+          <TraceHeader
+            trace={trace}
+            onExpandAll={expandAll}
+            onCollapseAll={collapseAll}
+            onCopyTraceId={onCopyTraceId}
+          />
 
-        {/* Timeline + span rows */}
-        <div className="flex flex-1 flex-col overflow-hidden">
-          {/* Column headers row */}
-          <div className="flex border-b border-border">
-            <div
-              className="shrink-0 border-r border-border"
-              style={{ width: `${treeWidthPercent}%` }}
-            >
-              <div className="flex h-8 items-center px-4">
-                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Span
-                </span>
-              </div>
-            </div>
-            <div className="flex-1">
-              <TraceTimeline totalDuration={timeRange.totalDuration} />
-            </div>
-          </div>
-
-          {/* Scrollable rows */}
-          <div className="flex-1 overflow-y-auto" role="tree">
-            {visibleSpans.map((node) => {
-              const offsetPercent =
-                timeRange.totalDuration > 0
-                  ? ((node.span.startTime - timeRange.startTime) /
-                      timeRange.totalDuration) *
-                    100
-                  : 0
-              const widthPercent =
-                timeRange.totalDuration > 0
-                  ? (node.span.duration / timeRange.totalDuration) * 100
-                  : 0
-
-              return (
-                <div
-                  key={node.span.spanId}
-                  className="flex border-b border-border/30"
-                >
-                  {/* Tree column */}
-                  <div
-                    className="shrink-0 overflow-hidden border-r border-border/50"
-                    style={{ width: `${treeWidthPercent}%` }}
-                  >
-                    <SpanTreeRow
-                      node={node}
-                      onToggle={toggleSpan}
-                      onSelect={selectSpan}
-                    />
+          {/* Timeline + span rows */}
+          <div className="flex flex-1 flex-col overflow-hidden">
+            <ResizablePanelGroup direction="horizontal">
+              {/* Tree column */}
+              <ResizablePanel defaultSize={treeWidthPercent} minSize={20} maxSize={60}>
+                <div className="flex h-full flex-col overflow-hidden border-r border-border">
+                  {/* Header */}
+                  <div className="flex h-8 items-center border-b border-border px-4">
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      Span
+                    </span>
                   </div>
 
-                  {/* Waterfall column */}
-                  <div
-                    className="flex-1 cursor-pointer"
-                    onClick={() => selectSpan(node.span.spanId)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") selectSpan(node.span.spanId)
-                    }}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <SpanBar
-                      offsetPercent={offsetPercent}
-                      widthPercent={widthPercent}
-                      duration={node.span.duration}
-                      status={node.span.status}
-                    />
+                  {/* Scrollable tree rows */}
+                  <div className="flex-1 overflow-y-auto" role="tree">
+                    {visibleSpans.map((node) => (
+                      <div
+                        key={node.span.spanId}
+                        className="border-b border-border/30"
+                      >
+                        <SpanTreeRow
+                          node={node}
+                          onToggle={toggleSpan}
+                          onSelect={selectSpan}
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
-              )
-            })}
+              </ResizablePanel>
+
+              <ResizableHandle />
+
+              {/* Waterfall column */}
+              <ResizablePanel defaultSize={100 - treeWidthPercent} minSize={40}>
+                <div className="flex h-full flex-col overflow-hidden">
+                  {/* Timeline header */}
+                  <div className="border-b border-border">
+                    <TraceTimeline totalDuration={timeRange.totalDuration} />
+                  </div>
+
+                  {/* Scrollable waterfall rows */}
+                  <div className="flex-1 overflow-y-auto">
+                    {visibleSpans.map((node) => {
+                      const offsetPercent =
+                        timeRange.totalDuration > 0
+                          ? ((node.span.startTime - timeRange.startTime) /
+                              timeRange.totalDuration) *
+                            100
+                          : 0
+                      const widthPercent =
+                        timeRange.totalDuration > 0
+                          ? (node.span.duration / timeRange.totalDuration) * 100
+                          : 0
+
+                      return (
+                        <div
+                          key={node.span.spanId}
+                          className="cursor-pointer border-b border-border/30"
+                          onClick={() => selectSpan(node.span.spanId)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") selectSpan(node.span.spanId)
+                          }}
+                          role="button"
+                          tabIndex={0}
+                        >
+                          <SpanBar
+                            offsetPercent={offsetPercent}
+                            widthPercent={widthPercent}
+                            duration={node.span.duration}
+                            status={node.span.status}
+                          />
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </ResizablePanel>
+            </ResizablePanelGroup>
           </div>
         </div>
-      </div>
+      </ResizablePanel>
 
       {/* Detail panel */}
       {showDetailPanel && selectedSpan && (
-        <div className="w-[40%] shrink-0 overflow-hidden">
-          <SpanDetail
-            span={selectedSpan}
-            onClose={() => selectSpan(null)}
-            onCopySpanId={onCopySpanId}
-            onAttributeSearch={onAttributeSearch}
-          />
-        </div>
+        <>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={40} minSize={25} maxSize={60}>
+            <div className="h-full overflow-hidden">
+              <SpanDetail
+                span={selectedSpan}
+                onClose={() => selectSpan(null)}
+                onCopySpanId={onCopySpanId}
+                onAttributeSearch={onAttributeSearch}
+              />
+            </div>
+          </ResizablePanel>
+        </>
       )}
-    </>
+    </ResizablePanelGroup>
   )
 }
 

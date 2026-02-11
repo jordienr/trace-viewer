@@ -28,6 +28,7 @@ Built with shadcn/ui patterns for maximum flexibility. You can use the fully com
 - ✓ **Hierarchical Visualization** - Tree view with nested span relationships
 - ✓ **Waterfall Timeline** - Visual timeline showing span durations
 - ✓ **Interactive Controls** - Expand/collapse, select, hover tooltips
+- ✓ **Resizable Panels** - Adjust tree/waterfall and detail panel widths
 - ✓ **Performance Optimized** - Virtualization for 1000+ spans
 - ✓ **Fully Typed** - Complete TypeScript support
 - ✓ **Accessible** - Keyboard navigation, ARIA labels
